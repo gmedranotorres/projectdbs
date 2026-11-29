@@ -1,7 +1,7 @@
 "use client";
 
-// The proposal's water, behind the page: bubbles rising, and a thin aqua line
-// on the right edge that shows how deep you've scrolled. Both stay out of the
+// The proposal's water, in the header: bubbles rising, plus a thin teal line
+// on the right edge of the window that shows how deep you've scrolled. Both stay out of the
 // way of screen readers, and the bubbles stop for people who prefer less motion.
 
 import { useEffect, useRef } from "react";
@@ -29,7 +29,8 @@ export default function Ocean() {
     let w = 0, h = 0;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = window.innerHeight;
+      const box = canvas.parentElement!.getBoundingClientRect();
+      w = box.width; h = box.height;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     };

@@ -6,12 +6,14 @@
 // Many companies host their careers page on Greenhouse, Lever or Ashby, and all
 // three publish open jobs through a free public API with no key. For each
 // employer we guess board names from its normalized name, ask each service,
-// and keep jobs whose location includes Chicago and whose title is data work.
+// and keep jobs whose location includes Chicago and whose title is in a data
+// role family (lib/families.ts).
 //
 // Why not The Muse (the plan in the proposal): on Nov 17, 2026 its public API
 // returned 403 to servers and "We couldn't find that page" in a browser.
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { familyOfTitle } from "../lib/families.ts";
 import { canPrefixMatch } from "../lib/match.ts";
 
 type Employer = { key: string; name: string; filings: number };
@@ -26,7 +28,6 @@ export type BoardJob = {
   kind: "exact" | "prefix";
 };
 
-const DATA_TITLE = /\b(data|analytics?|analyst|scientist|machine learning|ML|AI|business intelligence|BI|statistic\w*|quantitative|insights)\b/i;
 const CHICAGO = /chicago/i;
 
 // Board names to try. Full-name slugs are "exact"; a first-word slug is a
@@ -108,7 +109,7 @@ async function main() {
       for (const [service, get] of Object.entries(boards)) {
         const raw = await get(slug);
         if (!raw || raw.length === 0) continue;
-        const kept = raw.filter((j) => CHICAGO.test(j.location) && DATA_TITLE.test(j.title));
+        const kept = raw.filter((j) => CHICAGO.test(j.location) && familyOfTitle(j.title) !== null);
         found.push({ employer: e.name, board: `${service}:${slug}`, total: raw.length, kept: kept.length });
         jobs.push(...kept.map((j) => ({ ...j, id: `${service}:${j.id}`, employerKey: e.key, board: `${service}:${slug}`, kind })));
         return; // first board found wins

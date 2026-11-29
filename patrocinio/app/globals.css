@@ -1,42 +1,62 @@
 @import "tailwindcss";
 
-/* Deep water, from the proposal (project-proposal/index.html): the page gets
-   darker the further down you go, with aqua for what matters. */
+/* Deep water in the header, from the proposal (project-proposal/index.html),
+   then a light page to work in. A job list is read and compared at length,
+   which dark text on a light page does best; the TA found the all-dark v1
+   "a bit dark". Contrast on the light page (WCAG): ink 15:1, muted 6.2:1,
+   accent 4.7:1 on the page and 5.1:1 on cards. The bright aqua only works on
+   the dark header (1.5:1 on white), so the page uses a deeper teal of the
+   same hue. */
 :root {
-  color-scheme: dark;
-  --ink: #eef8fa;
-  --muted: #bcd6dd;
-  --aqua: #6fe7dd;
+  color-scheme: light;
+  /* Light page */
+  --page: #f3f8f9;
+  --surface: #ffffff;
+  --ink: #0b2236;          /* the abyss, as text */
+  --muted: #4a5f6e;
+  --accent: #0e7c74;       /* aqua, deepened for light backgrounds */
+  --accent-soft: #e1f3f1;
+  --line: #d3e4e6;
+  /* Deep-water header */
   --abyss: #020e1c;
-  --card: rgba(255, 255, 255, 0.08);
-  --line: rgba(111, 231, 221, 0.28);
+  --aqua: #6fe7dd;
+  --hero-ink: #eef8fa;
+  --hero-muted: #bcd6dd;
 }
 
 @theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-accent: var(--aqua);
-  --color-abyss: var(--abyss);
-  --color-surface: var(--card);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-line: var(--line);
+  --color-abyss: var(--abyss);
+  --color-aqua: var(--aqua);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-muted: var(--hero-muted);
   --font-display: ui-serif, Georgia, serif;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* The water lives on the root so the bubbles can sit between it and the words. */
-html {
-  background: var(--abyss) linear-gradient(180deg, #0a4a64 0%, #083e5a 18%, #062a45 50%, var(--abyss) 100%) no-repeat;
-}
+html { background: var(--page); }
 body {
   margin: 0;
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--font-sans);
 }
 
-#bubbles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-.depth { position: fixed; top: 0; right: 0; width: 3px; height: 100vh; background: var(--aqua); transform: scaleY(0); transform-origin: top; z-index: 1; }
-
-.hero { position: relative; overflow: hidden; padding: 4rem 1rem 6.5rem; }
+/* The water: only behind the header, so the bubbles rise there too. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 1rem 6.5rem;
+  color: var(--hero-ink);
+  background: linear-gradient(180deg, #0a4a64 0%, #083e5a 35%, #062a45 75%, #04203a 100%);
+}
+.hero #bubbles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.depth { position: fixed; top: 0; right: 0; width: 3px; height: 100vh; background: var(--accent); transform: scaleY(0); transform-origin: top; z-index: 1; }
 .rays {
   position: absolute; inset: -20% -10% 0;
   background: repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.09) 0 7%, transparent 7% 19%);
@@ -46,24 +66,24 @@ body {
   pointer-events: none;
 }
 @keyframes rays { from { transform: translateX(-3%) skewX(-3deg); opacity: 0.6; } to { transform: translateX(3%) skewX(3deg); opacity: 1; } }
+/* The waves are filled with the page color, so the water ends in a shoreline. */
 .wave {
-  position: absolute; left: 0; bottom: 0; width: 200%; height: 90px;
-  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent);
-  mask-image: linear-gradient(180deg, #000 35%, transparent);
+  position: absolute; left: 0; bottom: -1px; width: 200%; height: 70px;
   animation: drift 18s linear infinite;
   pointer-events: none;
 }
-.wave.two { height: 70px; animation-duration: 11s; animation-direction: reverse; }
-.wave path { fill: rgba(255, 255, 255, 0.07); }
+.wave path { fill: var(--page); }
+.wave.two { height: 90px; animation-duration: 11s; animation-direction: reverse; opacity: 0.45; }
 @keyframes drift { to { transform: translateX(-50%); } }
 
-/* The one thing to read before applying: an aqua edge, like the proposal's roadmap. */
-.callout { border-left: 3px solid var(--aqua); }
+/* The one thing to read before applying: a teal edge, like the proposal's roadmap. */
+.callout { border-left: 4px solid var(--accent); }
 
-a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--aqua);
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.hero a:focus-visible, .hero button:focus-visible { outline-color: var(--aqua); }
 
 @media (prefers-reduced-motion: reduce) {
   .rays, .wave { animation: none; }

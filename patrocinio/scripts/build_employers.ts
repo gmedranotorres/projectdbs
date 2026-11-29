@@ -9,6 +9,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { cleanSocCode, normalizeName } from "../lib/normalize.ts";
+import { familyOfFiling, type Family } from "../lib/families.ts";
 import { COUNTED_STATUSES, isDataRole } from "../lib/roles.ts";
 
 type Row = Record<string, string>;
@@ -35,13 +36,14 @@ function parseCsv(text: string): Row[] {
   return rest.filter((r) => r.length === header.length).map((r) => Object.fromEntries(header.map((h, i) => [h, r[i]])));
 }
 
-export type Filing = { jobTitle: string; socTitle: string; date: string; wageLevel: string; positions: number };
+export type Filing = { jobTitle: string; socTitle: string; date: string; wageLevel: string; positions: number; family: Family };
 export type Employer = {
   key: string;        // normalized name, used for matching
   name: string;       // the most common spelling in the filings
   filings: number;
   latest: string;     // most recent decision date (YYYY-MM-DD)
   topTitles: string[];
+  byFamily: Partial<Record<Family, number>>; // filings per role family
   recent: Filing[];   // newest first, capped
 };
 
@@ -73,12 +75,18 @@ const employers: Employer[] = [...groups.entries()].map(([key, rs]) => {
     filings: rs.length,
     latest: sorted[0].DECISION_DATE.slice(0, 10),
     topTitles: mostCommon(rs.map((r) => r.JOB_TITLE.trim())).slice(0, 3),
+    byFamily: rs.reduce((acc, r) => {
+      const f = familyOfFiling(r.JOB_TITLE, r.SOC_CODE)!;
+      acc[f] = (acc[f] ?? 0) + 1;
+      return acc;
+    }, {} as Partial<Record<Family, number>>),
     recent: sorted.slice(0, 10).map((r) => ({
       jobTitle: r.JOB_TITLE.trim(),
       socTitle: r.SOC_TITLE.trim() || cleanSocCode(r.SOC_CODE),
       date: r.DECISION_DATE.slice(0, 10),
       wageLevel: r.PW_WAGE_LEVEL,
       positions: Number(r.TOTAL_WORKER_POSITIONS) || 1,
+      family: familyOfFiling(r.JOB_TITLE, r.SOC_CODE)!,
     })),
   };
 }).sort((a, b) => b.filings - a.filings);

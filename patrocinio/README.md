@@ -17,12 +17,12 @@ DOL visa filings (4 × .xlsx, 420 MB, FY2025)
 data/chicago_filings.csv  (not in git)
    │  scripts/build_employers.ts      certified + data roles, grouped by normalized name
    ▼
-data/employers.json  (1,529 filings → 615 employers, in git)
+data/employers.json  (1,652 filings → 629 employers, in git)
    │  scripts/fetch_jobs.ts           guesses each employer's job board on
    │                                  Greenhouse, Lever and Ashby (public APIs, no key),
-   │                                  keeps jobs in Chicago with a data title
+   │                                  keeps jobs in Chicago in a data role family
    ▼
-data/jobs.json  (79 boards found → 20 employers hiring, 118 jobs, Nov 17 2026)
+data/jobs.json  (83 boards found → 16 employers hiring, 67 jobs, Nov 29 2026)
    ▼
 lib/results.ts  joins jobs to employers  →  app/page.tsx
 ```
@@ -30,18 +30,20 @@ lib/results.ts  joins jobs to employers  →  app/page.tsx
 ## Rules that decide what you see
 
 - **Filings counted:** `Certified` and `Certified - Withdrawn`. Denied and withdrawn filings are left out. See `lib/roles.ts`.
-- **Data roles:** SOC codes 15-2051 (Data Scientists, BI Analysts), 15-2041 (Statisticians), 15-2031 (Operations Research Analysts), 15-1243 (Database Architects, Data Warehousing). Also any job title with "data", "analytics", "machine learning", "business intelligence" or "statistic".
+- **Data roles** (`lib/families.ts`, one set of rules for jobs and filings): a title counts when it names data work, and gets one of five role families: Data Science, Analytics & BI, Data Engineering, ML & AI Engineering, Quantitative Research. Titles that only mention data or AI (product managers, sales, compliance, collections analysts) are left out. A filing with an unclear title still counts when the employer filed it under a data occupation code: 15-2051 (Data Scientists, BI Analysts), 15-2041 (Statisticians), 15-2031 (Operations Research Analysts), 15-1243 (Database Architects, Data Warehousing). Tests on real titles: `lib/families.test.ts`.
+- **Level** (entry, mid, senior, internship): from words in the job title.
 - **City:** the filing's main worksite is Chicago, IL. Suburbs are not included yet.
 - **Employer names** (`lib/normalize.ts`): upper-cased, with punctuation and legal endings (LLC, Inc., N.A., U.S., & Co.…) removed, so "Google LLC" and "GOOGLE, L.L.C." group together.
 - **Finding job boards** (`scripts/fetch_jobs.ts`): for "CHIME FINANCIAL" it tries `chimefinancial`, `chime-financial`, and then the first word, `chime`, on each service. A first-word guess is only tried for distinctive words (not "American", "University"…), and the page labels it so people can check it's the same company.
-- **Jobs shown:** location includes Chicago, and the title is data work (data, analytics, analyst, scientist, ML, BI…).
+- **Jobs shown:** location includes Chicago, and the title is in a data role family.
 - `lib/match.ts` matches a job post's company name to filing employers (exact or prefix). It isn't used by the v1 page; it's ready for an aggregator jobs source in v2.
 
 ## Known data problems found along the way
 
 - Some cells arrive as Excel formulas (`="15-2051.00"`, `="Lead Business Intelligence Engineer"`), so the same occupation appeared twice until cleaned.
 - Some city cells are numbers, not text.
-- Some employers file consulting titles under data codes (Deloitte's top titles are "Consultant" and "Manager"), so the code rule lets in some roles that aren't data jobs.
+- Some employers file consulting titles under data codes (Deloitte's top titles are "Consultant" and "Manager"). v2 keeps them, because the code is what the employer told the DOL, and the page explains it.
+- **v1's jobs filter was too loose** (it matched "analyst", "AI", "quantitative"), so 118 jobs included Collections Analyst and Investment Banking Analyst. v2's role families cut that to the real data jobs (the TA's feedback).
 - **The Muse API, the jobs source in the proposal, is gone.** On Nov 17, 2026 it answered 403 to servers and "We couldn't find that page" in a browser. v1 switched to employers' own job boards.
 - **Board guessing finds wrong companies, too.** The first word of "The Leland Stanford, Jr University" found an Ashby board called `leland`, and Charles Schwab found `charles`. None of these had Chicago data jobs, so none reach the page, but a check of the board's company name is needed before this scales.
 - **Coverage:** 79 boards for 615 employers. Large employers (Google, JPMorgan, Deloitte) use their own careers sites, so they show filings but no jobs.
@@ -50,7 +52,7 @@ lib/results.ts  joins jobs to employers  →  app/page.tsx
 
 ```bash
 npm install
-npm test          # name normalizer and matcher tests
+npm test          # name normalizer, matcher, role family and level tests
 npm run dev       # http://localhost:3000
 ```
 
