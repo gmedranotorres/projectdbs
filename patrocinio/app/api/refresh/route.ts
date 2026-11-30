@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   }
   try {
     const result = await refreshJobs(serviceDb(), "refresh");
-    revalidatePath("/");
+    revalidatePath("/", "layout"); // every tab
     return Response.json(result);
   } catch (e) {
     console.error("refresh failed", e);

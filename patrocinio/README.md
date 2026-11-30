@@ -8,6 +8,8 @@ Live site: https://projectdbs-patrociniov1.vercel.app
 
 Plan for v2, from testing v1 with four people: [V2_PLAN.md](V2_PLAN.md)
 
+**Pages:** Jobs (`/`, filters and the job list) · My jobs (`/my-jobs`, the tracker) · Employers (`/employers`) · About the data (`/about`, numbers, chart, rules and sources) · Sign in (`/sign-in`, `/sign-up`, which only return to paths on this site).
+
 ## How the data moves
 
 ```

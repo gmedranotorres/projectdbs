@@ -1,8 +1,9 @@
 "use client";
 
-// Every employer that filed for visas for data roles, including the ones whose
-// jobs we can't see yet. Secondary to the job list: closed until asked for.
+// The Employers tab: every employer that filed for visas for data roles,
+// including the ones whose jobs we can't see yet.
 
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { FAMILIES, FAMILY_ORDER } from "@/lib/families";
 import type { EmployerRow } from "@/lib/results";
@@ -20,22 +21,20 @@ export default function Employers({ employers }: { employers: EmployerRow[] }) {
   }, [employers, query]);
 
   return (
-    <details className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
-      <summary className="cursor-pointer font-semibold">
-        See all {employers.length} employers that filed for visas
-      </summary>
-      <p className="mt-2 text-sm text-muted">
+    <div className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <p className="text-sm text-muted">
         Most large employers (Google, JPMorgan, Deloitte) post jobs on their own careers sites, which Patrocinio can’t read
         yet. “No jobs found” doesn’t mean they aren’t hiring.
       </p>
-      <label className="mt-3 block text-sm">
+      <label className="relative mt-3 block text-sm">
         <span className="sr-only">Search employers</span>
+        <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
         <input
           type="search"
           value={query}
           onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
           placeholder="Search an employer, e.g. Google"
-          className="block w-full rounded-lg border border-line bg-page px-3 py-2 text-base placeholder:text-muted"
+          className="block w-full rounded-lg border border-line bg-page py-2 pl-9 pr-3 text-base placeholder:text-muted"
         />
       </label>
       {filtered.length === 0 ? (
@@ -73,6 +72,6 @@ export default function Employers({ employers }: { employers: EmployerRow[] }) {
           Show {Math.min(PAGE, filtered.length - shown)} more ({filtered.length - shown} left)
         </button>
       )}
-    </details>
+    </div>
   );
 }

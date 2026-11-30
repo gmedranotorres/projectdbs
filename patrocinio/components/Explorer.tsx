@@ -1,11 +1,15 @@
 "use client";
 
-// The overview (numbers + chart) and the job list share one set of filters:
-// clicking a bar in the chart picks that role family in the list.
+// The Jobs tab: filters and the job list. A role can arrive in the address
+// (/?role=quant, from the chart on About the data), and a job to save after
+// signing in (/?save=<job id>, handled by SavedJobsProvider).
 
-import { useMemo, useState, type ReactNode } from "react";
+import {
+  ArrowDownUp, Building2, CalendarDays, ExternalLink, FileText, Layers, MapPin, Search, ShieldAlert, Signal, X,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { SaveControl } from "@/components/SavedJobs";
-import { FAMILIES, LEVELS, type Family, type Level } from "@/lib/families";
+import { FAMILIES, FAMILY_ORDER, LEVELS, type Family, type Level } from "@/lib/families";
 import type { Employer, JobRow, PageData } from "@/lib/results";
 
 type Sort = "newest" | "filings";
@@ -25,12 +29,18 @@ function shortLocation(loc: string) {
   return parts.length > 1 ? `${first} + ${parts.length - 1} more` : first;
 }
 
-export default function Explorer({ jobs, hiring, stats, myJobs }: Pick<PageData, "jobs" | "hiring" | "stats"> & { myJobs: ReactNode }) {
+export default function Explorer({ jobs, hiring, stats }: Pick<PageData, "jobs" | "hiring" | "stats">) {
   const [family, setFamily] = useState<Family | "all">("all");
   const [level, setLevel] = useState<Level | "all">("all");
   const [sort, setSort] = useState<Sort>("newest");
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
+
+  // A role picked on the chart (About the data) arrives as ?role=…
+  useEffect(() => {
+    const role = new URLSearchParams(window.location.search).get("role");
+    if (role && (FAMILY_ORDER as string[]).includes(role)) setFamily(role as Family);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -52,176 +62,117 @@ export default function Explorer({ jobs, hiring, stats, myJobs }: Pick<PageData,
 
   return (
     <>
-      <section aria-labelledby="overview" className="mt-10">
-        <h2 id="overview" className="font-display text-3xl text-accent">At a glance</h2>
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-          <Stat value={stats.openJobs} label="open data jobs" note={`at ${stats.employersHiring} employers`} />
-          <Stat value={stats.employers} label="employers filed visas" note="for data roles" />
-          <Stat value={stats.filings} label="visa filings" note="Oct 2024 – Sep 2025" />
-        </div>
-        <FamilyChart byFamily={stats.byFamily} selected={family} onPick={pick} />
-      </section>
+      <h1 className="font-display text-3xl text-accent sm:text-4xl">Open data jobs</h1>
+      <p className="mt-1 text-muted">
+        {stats.openJobs} jobs at {stats.employersHiring} Chicago employers that filed for visas.{" "}
+        {stats.jobsCheckedAt && (
+          <>
+            Checked {new Date(stats.jobsCheckedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })}
+            {stats.closedThisWeek > 0 && <> · {stats.closedThisWeek} closed this week</>}.
+          </>
+        )}
+      </p>
 
-      <aside className="callout mt-6 rounded-xl border border-line bg-surface px-5 py-4">
-        <strong>A filing doesn’t promise they’ll sponsor you.</strong>{" "}
-        <span className="text-muted">It shows the employer planned to hire someone on a visa for this kind of role. Ask the recruiter, too.</span>
+      <aside className="callout mt-4 flex gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm sm:px-5">
+        <ShieldAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
+        <p>
+          <strong>A filing doesn’t promise they’ll sponsor you.</strong>{" "}
+          <span className="text-muted">It shows the employer planned to hire someone on a visa for this kind of role. Ask the recruiter, too.</span>
+        </p>
       </aside>
 
-      {myJobs}
-
-      <section aria-labelledby="jobs" className="mt-12">
-        <h2 id="jobs" className="font-display text-3xl text-accent">Open jobs</h2>
-        <p className="mt-1 text-muted">
-          At employers that filed for visas.{" "}
-          {stats.jobsCheckedAt ? (
-            <>
-              Checked {new Date(stats.jobsCheckedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })}
-              {stats.closedThisWeek > 0 && <> · {stats.closedThisWeek} closed this week</>}.
-            </>
-          ) : (
-            "Not checked yet."
-          )}
-        </p>
-
-        <div className="mt-5 space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
-          <Chips
-            label="Role"
-            options={[["all", "All roles"], ...Object.entries(FAMILIES).map(([k, v]) => [k, v.label] as [string, string])]}
-            value={family}
-            onChange={(v) => pick(v as Family | "all")}
-          />
-          <Chips
-            label="Level"
-            options={[["all", "All levels"], ...(Object.entries(LEVELS) as [string, string][])]}
-            value={level}
-            onChange={(v) => { setLevel(v as Level | "all"); setShown(PAGE); }}
-          />
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="min-w-[14rem] flex-1 text-sm">
-              <span className="text-muted">Search</span>
+      <div className="mt-5 space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+        <Chips
+          icon={<Layers aria-hidden className="size-4" />}
+          label="Role"
+          options={[["all", "All roles"], ...FAMILY_ORDER.map((k) => [k, FAMILIES[k].label] as [string, string])]}
+          value={family}
+          onChange={(v) => pick(v as Family | "all")}
+        />
+        <Chips
+          icon={<Signal aria-hidden className="size-4" />}
+          label="Level"
+          options={[["all", "All levels"], ...(Object.entries(LEVELS) as [string, string][])]}
+          value={level}
+          onChange={(v) => { setLevel(v as Level | "all"); setShown(PAGE); }}
+        />
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="min-w-[14rem] flex-1 text-sm">
+            <span className="text-muted">Search</span>
+            <span className="relative mt-1 block">
+              <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
-                placeholder="A job title or employer, e.g. data engineer"
-                className="mt-1 block w-full rounded-lg border border-line bg-page px-3 py-2 text-base placeholder:text-muted"
+                placeholder="A job title or employer"
+                className="block w-full rounded-lg border border-line bg-page py-2 pl-9 pr-3 text-base placeholder:text-muted"
               />
-            </label>
-            <label className="text-sm">
-              <span className="text-muted">Sort by</span>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as Sort)}
-                className="mt-1 block rounded-lg border border-line bg-page px-3 py-2 text-base"
-              >
-                <option value="newest">Newest first</option>
-                <option value="filings">Most visa filings</option>
-              </select>
-            </label>
-          </div>
+            </span>
+          </label>
+          <label className="text-sm">
+            <span className="flex items-center gap-1 text-muted"><ArrowDownUp aria-hidden className="size-3.5" /> Sort by</span>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as Sort)}
+              className="mt-1 block rounded-lg border border-line bg-page px-3 py-2 text-base"
+            >
+              <option value="newest">Newest first</option>
+              <option value="filings">Most visa filings</option>
+            </select>
+          </label>
         </div>
+      </div>
 
-        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2" aria-live="polite">
-          <p className="font-semibold">
-            {filtered.length} {filtered.length === 1 ? "job" : "jobs"}
-            {family !== "all" && <span className="font-normal text-muted"> · {FAMILIES[family].label}</span>}
-            {level !== "all" && <span className="font-normal text-muted"> · {LEVELS[level]}</span>}
-          </p>
-          {filtersOn && <button onClick={clearAll} className="text-sm underline">Clear filters</button>}
-        </div>
-
-        {filtered.length === 0 ? (
-          <div className="mt-3 rounded-xl border border-line bg-surface px-5 py-6 text-center">
-            <p className="font-semibold">No open jobs match these filters right now.</p>
-            <p className="mt-1 text-sm text-muted">Try another level, or see every employer that filed for visas below.</p>
-            <button onClick={clearAll} className="mt-3 min-h-11 rounded-full border border-accent px-5 font-semibold text-accent hover:bg-accent-soft">Clear filters</button>
-          </div>
-        ) : (
-          <ol className="mt-3 space-y-3">
-            {filtered.slice(0, shown).map((j) => (
-              <JobCard key={j.id} job={j} employer={hiring[j.employerKey]} family={family} />
-            ))}
-          </ol>
-        )}
-
-        {shown < filtered.length && (
-          <button
-            onClick={() => setShown(shown + PAGE)}
-            className="mt-5 min-h-11 w-full rounded-full border border-accent bg-surface py-3 font-semibold text-accent hover:bg-accent-soft"
-          >
-            Show more jobs ({filtered.length - shown} left)
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2" aria-live="polite">
+        <p className="font-semibold">
+          {filtered.length} {filtered.length === 1 ? "job" : "jobs"}
+          {family !== "all" && <span className="font-normal text-muted"> · {FAMILIES[family].label}</span>}
+          {level !== "all" && <span className="font-normal text-muted"> · {LEVELS[level]}</span>}
+        </p>
+        {filtersOn && (
+          <button onClick={clearAll} className="flex items-center gap-1 text-sm underline">
+            <X aria-hidden className="size-4" /> Clear filters
           </button>
         )}
-      </section>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="mt-3 rounded-xl border border-line bg-surface px-5 py-6 text-center">
+          <p className="font-semibold">No open jobs match these filters right now.</p>
+          <p className="mt-1 text-sm text-muted">Try another level or role. New jobs are checked every morning.</p>
+          <button onClick={clearAll} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-accent px-5 font-semibold text-accent hover:bg-accent-soft">
+            <X aria-hidden className="size-4" /> Clear filters
+          </button>
+        </div>
+      ) : (
+        <ol className="mt-3 space-y-3">
+          {filtered.slice(0, shown).map((j) => (
+            <JobCard key={j.id} job={j} employer={hiring[j.employerKey]} family={family} />
+          ))}
+        </ol>
+      )}
+
+      {shown < filtered.length && (
+        <button
+          onClick={() => setShown(shown + PAGE)}
+          className="mt-5 min-h-11 w-full rounded-full border border-accent bg-surface py-3 font-semibold text-accent hover:bg-accent-soft"
+        >
+          Show more jobs ({filtered.length - shown} left)
+        </button>
+      )}
     </>
   );
 }
 
-function Stat({ value, label, note }: { value: number; label: string; note: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface px-3 py-3 sm:px-5 sm:py-4">
-      <p className="text-2xl font-semibold tabular-nums sm:text-4xl">{value.toLocaleString()}</p>
-      <p className="mt-1 text-sm leading-snug sm:text-base">{label}</p>
-      <p className="hidden text-sm text-muted sm:block">{note}</p>
-    </div>
-  );
-}
-
-// Ranked horizontal bars, one hue. Each bar is a button that filters the job list.
-function FamilyChart({
-  byFamily, selected, onPick,
-}: {
-  byFamily: PageData["stats"]["byFamily"]; selected: Family | "all"; onPick: (f: Family | "all") => void;
-}) {
-  const rows = [...byFamily].sort((a, b) => b.openJobs - a.openJobs);
-  const max = Math.max(1, ...rows.map((r) => r.openJobs));
-  return (
-    <figure className="mt-4 rounded-xl border border-line bg-surface px-5 py-4">
-      <figcaption className="font-semibold">Open jobs by role</figcaption>
-      <p className="text-sm text-muted">Pick a role to see its jobs.</p>
-      <ul className="mt-3 space-y-1">
-        {rows.map((r) => {
-          const on = selected === r.family;
-          const tip = `${FAMILIES[r.family].label}: ${r.openJobs} open ${r.openJobs === 1 ? "job" : "jobs"}, ${r.filings.toLocaleString()} visa filings`;
-          return (
-            <li key={r.family}>
-              <button
-                type="button"
-                onClick={() => onPick(on ? "all" : r.family)}
-                aria-pressed={on}
-                aria-label={tip}
-                title={tip}
-                className={`group grid w-full grid-cols-[minmax(8.5rem,11rem)_1fr] items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-accent-soft/60 ${on ? "bg-accent-soft" : ""}`}
-              >
-                <span className={`text-sm ${on ? "font-semibold" : ""}`}>{FAMILIES[r.family].label}</span>
-                <span className="flex items-center gap-2">
-                  <span
-                    className="block h-4 rounded-r-[4px] bg-accent transition-opacity group-hover:opacity-100"
-                    style={{ width: `${(r.openJobs / max) * 85}%`, minWidth: r.openJobs ? 4 : 0, opacity: selected === "all" || on ? 1 : 0.45 }}
-                  />
-                  <span className="text-sm tabular-nums">{r.openJobs}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-2 text-xs text-muted">
-        Visa filings by role, Oct 2024 – Sep 2025:{" "}
-        {rows.map((r) => `${FAMILIES[r.family].label} ${r.filings.toLocaleString()}`).join(" · ")}
-      </p>
-    </figure>
-  );
-}
-
 function Chips({
-  label, options, value, onChange,
+  icon, label, options, value, onChange,
 }: {
-  label: string; options: [string, string][]; value: string; onChange: (v: string) => void;
+  icon: React.ReactNode; label: string; options: [string, string][]; value: string; onChange: (v: string) => void;
 }) {
   return (
     <fieldset>
-      <legend className="text-sm text-muted">{label}</legend>
+      <legend className="flex items-center gap-1 text-sm text-muted">{icon} {label}</legend>
       <div className="mt-1 flex flex-wrap gap-2">
         {options.map(([v, text]) => (
           <button
@@ -247,17 +198,20 @@ function JobCard({ job, employer, family }: { job: JobRow; employer: Employer; f
   return (
     <li className="rounded-xl border border-line bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 flex-1 text-lg font-semibold leading-snug">
-          <a href={safeUrl(job.url)} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-accent">
+        <h2 className="min-w-0 flex-1 text-lg font-semibold leading-snug">
+          <a href={safeUrl(job.url)} target="_blank" rel="noopener noreferrer" className="group underline decoration-line underline-offset-4 hover:decoration-accent">
             {job.title}
+            <ExternalLink aria-label="(opens the job post)" className="ml-1 inline size-4 align-[-2px] text-muted group-hover:text-accent" />
           </a>
-        </h3>
+        </h2>
         <div className="shrink-0">
           <SaveControl jobId={job.id} title={job.title} />
         </div>
       </div>
-      <p className="mt-1">
-        {employer.name} <span className="text-muted">· {shortLocation(job.location)}{job.published && ` · ${fmtDay(job.published)}`}</span>
+      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span className="flex items-center gap-1 text-ink"><Building2 aria-hidden className="size-4 text-muted" />{employer.name}</span>
+        <span className="flex items-center gap-1 text-muted"><MapPin aria-hidden className="size-4" />{shortLocation(job.location)}</span>
+        {job.published && <span className="flex items-center gap-1 text-muted"><CalendarDays aria-hidden className="size-4" />{fmtDay(job.published)}</span>}
       </p>
       <div className="mt-2 flex flex-wrap gap-2 text-xs">
         <span className={`rounded-full border px-2 py-0.5 ${family === job.family ? "border-accent" : "border-line"}`}>{FAMILIES[job.family].label}</span>
@@ -267,6 +221,7 @@ function JobCard({ job, employer, family }: { job: JobRow; employer: Employer; f
 
       <details className="mt-3 rounded-lg bg-page px-3 py-2 text-sm">
         <summary className="cursor-pointer">
+          <FileText aria-hidden className="mr-1 inline size-4 align-[-3px] text-accent" />
           <strong className="text-accent">{employer.filings} visa {employer.filings === 1 ? "filing" : "filings"}</strong> for data roles
           {sameFamily > 0 && sameFamily !== employer.filings && <>, {sameFamily} in {FAMILIES[job.family].label}</>}
           <span className="text-muted"> · latest {fmtMonth(employer.latest)}</span>
@@ -294,7 +249,7 @@ function JobCard({ job, employer, family }: { job: JobRow; employer: Employer; f
         )}
         <p className="mt-2 text-xs text-muted">
           Job found on {employer.name}’s {SERVICE_NAMES[service] ?? service} job board “{slug}”.
-          {job.guessedBoard && " That board was found from the first word of the employer’s name, so check it’s the same company."}
+          {job.guessedBoard && " The board was found from the first word of the employer’s name and confirmed by its company name."}
         </p>
       </details>
     </li>
