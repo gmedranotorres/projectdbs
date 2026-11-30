@@ -69,7 +69,15 @@ export default function Explorer({ jobs, hiring, stats }: Pick<PageData, "jobs" 
       <section aria-labelledby="jobs" className="mt-12">
         <h2 id="jobs" className="font-display text-3xl text-accent">Open jobs</h2>
         <p className="mt-1 text-muted">
-          At employers that filed for visas. Checked {fmtDay(stats.jobsCheckedAt.slice(0, 10))}.
+          At employers that filed for visas.{" "}
+          {stats.jobsCheckedAt ? (
+            <>
+              Checked {new Date(stats.jobsCheckedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })}
+              {stats.closedThisWeek > 0 && <> · {stats.closedThisWeek} closed this week</>}.
+            </>
+          ) : (
+            "Not checked yet."
+          )}
         </p>
 
         <div className="mt-5 space-y-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
@@ -249,6 +257,7 @@ function JobCard({ job, employer, family }: { job: JobRow; employer: Employer; f
       <div className="mt-2 flex flex-wrap gap-2 text-xs">
         <span className={`rounded-full border px-2 py-0.5 ${family === job.family ? "border-accent" : "border-line"}`}>{FAMILIES[job.family].label}</span>
         <span className="rounded-full border border-line px-2 py-0.5">{LEVELS[job.level]}</span>
+        {job.isNew && <span className="rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent">New</span>}
       </div>
 
       <details className="mt-3 rounded-lg bg-page px-3 py-2 text-sm">

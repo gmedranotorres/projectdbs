@@ -16,6 +16,7 @@ const cases: [string, string][] = [
   ["BMO Bank N.A.", "BMO BANK"],
   ["Bank of America, N.A.", "BANK OF AMERICA"],
   ["Deloitte Consulting LLP", "DELOITTE CONSULTING"],
+  ["Adyen N.V.", "ADYEN"],
 ];
 
 for (const [raw, expected] of cases) {

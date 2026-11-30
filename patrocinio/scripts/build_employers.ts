@@ -52,7 +52,14 @@ const unformula = (v: string) => v.replace(/^="?(.*?)"?$/, "$1").trim();
 const rows = parseCsv(readFileSync("data/chicago_filings.csv", "utf8")).map((r) =>
   Object.fromEntries(Object.entries(r).map(([k, v]) => [k, unformula(v)])),
 );
-const kept = rows.filter((r) => COUNTED_STATUSES.has(r.CASE_STATUS) && isDataRole(r.SOC_CODE, r.JOB_TITLE));
+const counted = rows.filter((r) => COUNTED_STATUSES.has(r.CASE_STATUS) && isDataRole(r.SOC_CODE, r.JOB_TITLE));
+// A case can appear in more than one quarter's file; keep its latest decision.
+const byCase = new Map<string, Row>();
+for (const r of counted) {
+  const prev = byCase.get(r.CASE_NUMBER);
+  if (!prev || r.DECISION_DATE > prev.DECISION_DATE) byCase.set(r.CASE_NUMBER, r);
+}
+const kept = [...byCase.values()];
 
 const groups = new Map<string, Row[]>();
 for (const r of kept) {
@@ -100,4 +107,18 @@ const out = {
   employers,
 };
 writeFileSync("data/employers.json", JSON.stringify(out, null, 1));
+
+// Every counted filing, for the filings table (scripts/load_supabase.ts).
+const filings = kept.map((r) => ({
+  case_number: r.CASE_NUMBER,
+  employer_key: normalizeName(r.EMPLOYER_NAME),
+  job_title: r.JOB_TITLE.trim(),
+  soc_title: r.SOC_TITLE.trim(),
+  family: familyOfFiling(r.JOB_TITLE, r.SOC_CODE)!,
+  wage_level: r.PW_WAGE_LEVEL,
+  decision_date: r.DECISION_DATE.slice(0, 10),
+  positions: Number(r.TOTAL_WORKER_POSITIONS) || 1,
+})).filter((f) => f.employer_key);
+writeFileSync("data/filings.json", JSON.stringify(filings));
+console.log(`${filings.length} filings written to data/filings.json (${counted.length - kept.length} repeated across quarters, kept once)`);
 console.log(`${rows.length} Chicago filings -> ${kept.length} certified data-role filings -> ${employers.length} employers`);

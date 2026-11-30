@@ -6,3 +6,6 @@ next-env.d.ts
 .env*
 # Intermediate extract from the raw DOL files; rebuild with scripts/extract_filings.py
 data/chicago_filings.csv
+env.local
+# Built by scripts/build_employers.ts; loaded into Supabase, not read by the site
+data/filings.json

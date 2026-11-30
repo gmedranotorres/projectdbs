@@ -2,12 +2,15 @@ import Employers from "@/components/Employers";
 import Explorer from "@/components/Explorer";
 import Ocean from "@/components/Ocean";
 import { FAMILIES } from "@/lib/families";
-import { buildPage, dataset } from "@/lib/results";
+import { buildPage } from "@/lib/results";
 
 const WAVE = "M0 60 Q150 15 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V120 H0 Z";
 
-export default function Home() {
-  const { jobs, hiring, allEmployers, stats } = buildPage();
+// Rebuilt at most hourly, and right after each daily refresh (revalidatePath in app/api/refresh).
+export const revalidate = 3600;
+
+export default async function Home() {
+  const { jobs, hiring, allEmployers, stats } = await buildPage();
 
   return (
     <>
@@ -60,12 +63,13 @@ export default function Home() {
           <h3 className="mt-6 font-semibold">Where it comes from</h3>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-muted marker:text-accent">
             <li>
-              <strong className="font-semibold text-ink">Visa filings:</strong> {dataset.source}. Certified filings with a main
-              worksite in Chicago, IL.
+              <strong className="font-semibold text-ink">Visa filings:</strong> US Department of Labor, LCA disclosure data,
+              FY2025 (Oct 2024 – Sep 2025). Certified filings with a main worksite in Chicago, IL.
             </li>
             <li>
               <strong className="font-semibold text-ink">Open jobs:</strong> each employer’s own job board on Greenhouse, Lever or
-              Ashby, found from the employer’s name. {stats.boardsFound} boards found for {stats.employers} employers.
+              Ashby, found from the employer’s name and checked against the company name the board reports. {stats.boardsFound} boards
+              found for {stats.employers} employers, rechecked every day: jobs that disappear are marked closed.
             </li>
           </ul>
         </section>

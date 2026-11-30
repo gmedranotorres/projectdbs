@@ -9,6 +9,7 @@ const SUFFIXES = new Set([
   "LLC", "INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY",
   "LTD", "LIMITED", "LP", "LLP", "PLLC", "PC", "PLC", "NA", "HOLDINGS",
   "USA", "US", "AMERICAS", "AND",
+  "NV", "BV", "AG", "SE", "GMBH", "SA", "SARL", // European legal forms (Adyen N.V.)
 ]);
 // Multi-word endings, checked before single words.
 const SUFFIX_PHRASES = [["NATIONAL", "ASSOCIATION"], ["UNITED", "STATES"]];
@@ -18,7 +19,7 @@ export function normalizeName(raw: string): string {
   s = s.replace(/['’]/g, "");                  // McDonald's -> MCDONALDS
   s = s.replace(/\.COM\b/g, " ");              // Amazon.com -> AMAZON
   s = s.replace(/\bU\.S\.(A\.)?/g, " US ");    // Ernst & Young U.S. -> US (then stripped)
-  s = s.replace(/\bL\.L\.C\.?|\bL\.L\.P\.?|\bL\.P\.?|\bN\.A\.?/g, (m) => m.replace(/\./g, ""));
+  s = s.replace(/\bL\.L\.C\.?|\bL\.L\.P\.?|\bL\.P\.?|\bN\.A\.?|\bN\.V\.?|\bB\.V\.?|\bS\.A\.?/g, (m) => m.replace(/\./g, ""));
   s = s.replace(/&/g, " AND ");
   s = s.replace(/\([^)]*\)/g, " ");            // "(USA)", "(Chicago)"
   s = s.replace(/[^A-Z0-9 ]+/g, " ");

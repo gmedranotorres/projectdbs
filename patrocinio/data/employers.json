@@ -2,8 +2,8 @@
  "source": "US Department of Labor, LCA disclosure data, FY2025 Q1–Q4 (Oct 2024 – Sep 2025)",
  "city": "Chicago, IL",
  "field": "Data roles",
- "builtAt": "2026-11-29",
- "filingsCounted": 1652,
+ "builtAt": "2026-11-30",
+ "filingsCounted": 1648,
  "employers": [
   {
    "key": "UNIVERSITY OF CHICAGO",
@@ -4608,80 +4608,6 @@
    ]
   },
   {
-   "key": "BMO BANK",
-   "name": "BMO Bank N.A.",
-   "filings": 7,
-   "latest": "2025-08-06",
-   "topTitles": [
-    "Director-IC Data Engineering",
-    "Senior Specialist-IC Quantitative Risk Management",
-    "Specialist III-IC Data Sciences"
-   ],
-   "byFamily": {
-    "data-engineering": 2,
-    "data-science": 3,
-    "analytics": 2
-   },
-   "recent": [
-    {
-     "jobTitle": "Director-PM Data Analytics and Visualization",
-     "socTitle": "Financial Managers",
-     "date": "2025-08-06",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "analytics"
-    },
-    {
-     "jobTitle": "Specialist III-IC Data Sciences",
-     "socTitle": "Operations Research Analysts",
-     "date": "2025-06-06",
-     "wageLevel": "III",
-     "positions": 1,
-     "family": "data-science"
-    },
-    {
-     "jobTitle": "Director-IC Data Engineering",
-     "socTitle": "Data Scientists",
-     "date": "2025-04-15",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "data-engineering"
-    },
-    {
-     "jobTitle": "Senior Specialist-IC Data Analytics and Visualization",
-     "socTitle": "Business Intelligence Analysts",
-     "date": "2025-04-09",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "analytics"
-    },
-    {
-     "jobTitle": "Senior Specialist-IC Quantitative Risk Management",
-     "socTitle": "Statisticians",
-     "date": "2025-03-24",
-     "wageLevel": "III",
-     "positions": 1,
-     "family": "data-science"
-    },
-    {
-     "jobTitle": "Senior Specialist-IC Quantitative Risk Management",
-     "socTitle": "Statisticians",
-     "date": "2025-02-07",
-     "wageLevel": "III",
-     "positions": 1,
-     "family": "data-science"
-    },
-    {
-     "jobTitle": "Director-IC Data Engineering",
-     "socTitle": "Data Scientists",
-     "date": "2024-11-14",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "data-engineering"
-    }
-   ]
-  },
-  {
    "key": "CIRCANA",
    "name": "Circana, LLC",
    "filings": 7,
@@ -5211,6 +5137,72 @@
      "socTitle": "Data Scientists",
      "date": "2024-10-07",
      "wageLevel": "",
+     "positions": 1,
+     "family": "data-science"
+    }
+   ]
+  },
+  {
+   "key": "BMO BANK",
+   "name": "BMO Bank N.A.",
+   "filings": 6,
+   "latest": "2025-08-06",
+   "topTitles": [
+    "Senior Specialist-IC Quantitative Risk Management",
+    "Director-IC Data Engineering",
+    "Specialist III-IC Data Sciences"
+   ],
+   "byFamily": {
+    "data-engineering": 1,
+    "data-science": 3,
+    "analytics": 2
+   },
+   "recent": [
+    {
+     "jobTitle": "Director-PM Data Analytics and Visualization",
+     "socTitle": "Financial Managers",
+     "date": "2025-08-06",
+     "wageLevel": "IV",
+     "positions": 1,
+     "family": "analytics"
+    },
+    {
+     "jobTitle": "Specialist III-IC Data Sciences",
+     "socTitle": "Operations Research Analysts",
+     "date": "2025-06-06",
+     "wageLevel": "III",
+     "positions": 1,
+     "family": "data-science"
+    },
+    {
+     "jobTitle": "Director-IC Data Engineering",
+     "socTitle": "Data Scientists",
+     "date": "2025-04-15",
+     "wageLevel": "IV",
+     "positions": 1,
+     "family": "data-engineering"
+    },
+    {
+     "jobTitle": "Senior Specialist-IC Data Analytics and Visualization",
+     "socTitle": "Business Intelligence Analysts",
+     "date": "2025-04-09",
+     "wageLevel": "IV",
+     "positions": 1,
+     "family": "analytics"
+    },
+    {
+     "jobTitle": "Senior Specialist-IC Quantitative Risk Management",
+     "socTitle": "Statisticians",
+     "date": "2025-03-24",
+     "wageLevel": "III",
+     "positions": 1,
+     "family": "data-science"
+    },
+    {
+     "jobTitle": "Senior Specialist-IC Quantitative Risk Management",
+     "socTitle": "Statisticians",
+     "date": "2025-02-07",
+     "wageLevel": "III",
      "positions": 1,
      "family": "data-science"
     }
@@ -6048,61 +6040,6 @@
    ]
   },
   {
-   "key": "SUPERNOVA LENDING",
-   "name": "Supernova Lending, LLC",
-   "filings": 5,
-   "latest": "2025-05-29",
-   "topTitles": [
-    "Senior Product Analyst",
-    "Data Analyst"
-   ],
-   "byFamily": {
-    "analytics": 5
-   },
-   "recent": [
-    {
-     "jobTitle": "Senior Product Analyst",
-     "socTitle": "Business Intelligence Analysts",
-     "date": "2025-05-29",
-     "wageLevel": "",
-     "positions": 1,
-     "family": "analytics"
-    },
-    {
-     "jobTitle": "Senior Product Analyst",
-     "socTitle": "Business Intelligence Analysts",
-     "date": "2025-05-14",
-     "wageLevel": "I",
-     "positions": 1,
-     "family": "analytics"
-    },
-    {
-     "jobTitle": "Data Analyst",
-     "socTitle": "Business Intelligence Analysts",
-     "date": "2025-05-12",
-     "wageLevel": "I",
-     "positions": 1,
-     "family": "analytics"
-    },
-    {
-     "jobTitle": "Data Analyst",
-     "socTitle": "Business Intelligence Analysts",
-     "date": "2025-03-05",
-     "wageLevel": "I",
-     "positions": 1,
-     "family": "analytics"
-    },
-    {
-     "jobTitle": "Senior Product Analyst",
-     "socTitle": "Business Intelligence Analysts",
-     "date": "2024-11-04",
-     "wageLevel": "I",
-     "positions": 1,
-     "family": "analytics"
-    }
-   ]
-  },
-  {
    "key": "AQUATIC GROUP",
    "name": "Aquatic Group LLC",
    "filings": 5,
@@ -6553,56 +6490,6 @@
    ]
   },
   {
-   "key": "GROUPON",
-   "name": "Groupon, Inc.",
-   "filings": 4,
-   "latest": "2025-06-26",
-   "topTitles": [
-    "Data Scientist",
-    "Data Analyst",
-    "Senior Data Engineer"
-   ],
-   "byFamily": {
-    "analytics": 1,
-    "data-science": 2,
-    "data-engineering": 1
-   },
-   "recent": [
-    {
-     "jobTitle": "Senior Data Engineer",
-     "socTitle": "Software Developers",
-     "date": "2025-06-26",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "data-engineering"
-    },
-    {
-     "jobTitle": "Data Scientist",
-     "socTitle": "Computer and Information Research Scientists",
-     "date": "2025-03-24",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "data-science"
-    },
-    {
-     "jobTitle": "Data Analyst",
-     "socTitle": "Financial and Investment Analysts",
-     "date": "2024-12-11",
-     "wageLevel": "I",
-     "positions": 1,
-     "family": "analytics"
-    },
-    {
-     "jobTitle": "Data Scientist",
-     "socTitle": "Computer and Information Research Scientists",
-     "date": "2024-12-05",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "data-science"
-    }
-   ]
-  },
-  {
    "key": "STRIPE",
    "name": "Stripe, Inc.",
    "filings": 4,
@@ -6747,6 +6634,53 @@
      "wageLevel": "III",
      "positions": 1,
      "family": "data-engineering"
+    }
+   ]
+  },
+  {
+   "key": "SUPERNOVA LENDING",
+   "name": "Supernova Lending, LLC",
+   "filings": 4,
+   "latest": "2025-05-29",
+   "topTitles": [
+    "Senior Product Analyst",
+    "Data Analyst"
+   ],
+   "byFamily": {
+    "analytics": 4
+   },
+   "recent": [
+    {
+     "jobTitle": "Senior Product Analyst",
+     "socTitle": "Business Intelligence Analysts",
+     "date": "2025-05-29",
+     "wageLevel": "",
+     "positions": 1,
+     "family": "analytics"
+    },
+    {
+     "jobTitle": "Senior Product Analyst",
+     "socTitle": "Business Intelligence Analysts",
+     "date": "2025-05-14",
+     "wageLevel": "I",
+     "positions": 1,
+     "family": "analytics"
+    },
+    {
+     "jobTitle": "Data Analyst",
+     "socTitle": "Business Intelligence Analysts",
+     "date": "2025-05-12",
+     "wageLevel": "I",
+     "positions": 1,
+     "family": "analytics"
+    },
+    {
+     "jobTitle": "Data Analyst",
+     "socTitle": "Business Intelligence Analysts",
+     "date": "2025-03-05",
+     "wageLevel": "I",
+     "positions": 1,
+     "family": "analytics"
     }
    ]
   },
@@ -7461,42 +7395,44 @@
    ]
   },
   {
-   "key": "KODAI CAPITAL MANAGEMENT",
-   "name": "Kodai Capital Management LP",
+   "key": "GROUPON",
+   "name": "Groupon, Inc.",
    "filings": 3,
-   "latest": "2025-08-21",
+   "latest": "2025-06-26",
    "topTitles": [
+    "Data Analyst",
     "Data Scientist",
-    "Quantitative Researcher"
+    "Senior Data Engineer"
    ],
    "byFamily": {
-    "data-science": 2,
-    "quant": 1
+    "analytics": 1,
+    "data-science": 1,
+    "data-engineering": 1
    },
    "recent": [
     {
+     "jobTitle": "Senior Data Engineer",
+     "socTitle": "Software Developers",
+     "date": "2025-06-26",
+     "wageLevel": "IV",
+     "positions": 1,
+     "family": "data-engineering"
+    },
+    {
      "jobTitle": "Data Scientist",
-     "socTitle": "Data Scientists",
-     "date": "2025-08-21",
+     "socTitle": "Computer and Information Research Scientists",
+     "date": "2025-03-24",
      "wageLevel": "IV",
      "positions": 1,
      "family": "data-science"
     },
     {
-     "jobTitle": "Quantitative Researcher",
+     "jobTitle": "Data Analyst",
      "socTitle": "Financial and Investment Analysts",
-     "date": "2025-08-21",
-     "wageLevel": "IV",
+     "date": "2024-12-11",
+     "wageLevel": "I",
      "positions": 1,
-     "family": "quant"
-    },
-    {
-     "jobTitle": "Data Scientist",
-     "socTitle": "Data Scientists",
-     "date": "2024-12-16",
-     "wageLevel": "IV",
-     "positions": 1,
-     "family": "data-science"
+     "family": "analytics"
     }
    ]
   },
@@ -8821,6 +8757,38 @@
      "wageLevel": "III",
      "positions": 1,
      "family": "data-engineering"
+    }
+   ]
+  },
+  {
+   "key": "KODAI CAPITAL MANAGEMENT",
+   "name": "Kodai Capital Management LP",
+   "filings": 2,
+   "latest": "2025-08-21",
+   "topTitles": [
+    "Data Scientist",
+    "Quantitative Researcher"
+   ],
+   "byFamily": {
+    "data-science": 1,
+    "quant": 1
+   },
+   "recent": [
+    {
+     "jobTitle": "Data Scientist",
+     "socTitle": "Data Scientists",
+     "date": "2025-08-21",
+     "wageLevel": "IV",
+     "positions": 1,
+     "family": "data-science"
+    },
+    {
+     "jobTitle": "Quantitative Researcher",
+     "socTitle": "Financial and Investment Analysts",
+     "date": "2025-08-21",
+     "wageLevel": "IV",
+     "positions": 1,
+     "family": "quant"
     }
    ]
   },
@@ -12061,7 +12029,7 @@
    ]
   },
   {
-   "key": "ADYEN N V",
+   "key": "ADYEN",
    "name": "Adyen N.V.",
    "filings": 1,
    "latest": "2024-12-11",
