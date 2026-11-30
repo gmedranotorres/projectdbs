@@ -3,7 +3,8 @@
 // The overview (numbers + chart) and the job list share one set of filters:
 // clicking a bar in the chart picks that role family in the list.
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { SaveControl } from "@/components/SavedJobs";
 import { FAMILIES, LEVELS, type Family, type Level } from "@/lib/families";
 import type { Employer, JobRow, PageData } from "@/lib/results";
 
@@ -24,7 +25,7 @@ function shortLocation(loc: string) {
   return parts.length > 1 ? `${first} + ${parts.length - 1} more` : first;
 }
 
-export default function Explorer({ jobs, hiring, stats }: Pick<PageData, "jobs" | "hiring" | "stats">) {
+export default function Explorer({ jobs, hiring, stats, myJobs }: Pick<PageData, "jobs" | "hiring" | "stats"> & { myJobs: ReactNode }) {
   const [family, setFamily] = useState<Family | "all">("all");
   const [level, setLevel] = useState<Level | "all">("all");
   const [sort, setSort] = useState<Sort>("newest");
@@ -65,6 +66,8 @@ export default function Explorer({ jobs, hiring, stats }: Pick<PageData, "jobs" 
         <strong>A filing doesn’t promise they’ll sponsor you.</strong>{" "}
         <span className="text-muted">It shows the employer planned to hire someone on a visa for this kind of role. Ask the recruiter, too.</span>
       </aside>
+
+      {myJobs}
 
       <section aria-labelledby="jobs" className="mt-12">
         <h2 id="jobs" className="font-display text-3xl text-accent">Open jobs</h2>
@@ -249,10 +252,10 @@ function JobCard({ job, employer, family }: { job: JobRow; employer: Employer; f
             {job.title}
           </a>
         </h3>
-        <span className="text-sm text-muted">{fmtDay(job.published)}</span>
+        <SaveControl jobId={job.id} title={job.title} />
       </div>
       <p className="mt-1">
-        {employer.name} <span className="text-muted">· {shortLocation(job.location)}</span>
+        {employer.name} <span className="text-muted">· {shortLocation(job.location)}{job.published && ` · ${fmtDay(job.published)}`}</span>
       </p>
       <div className="mt-2 flex flex-wrap gap-2 text-xs">
         <span className={`rounded-full border px-2 py-0.5 ${family === job.family ? "border-accent" : "border-line"}`}>{FAMILIES[job.family].label}</span>

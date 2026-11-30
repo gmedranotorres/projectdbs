@@ -1,6 +1,8 @@
 import Employers from "@/components/Employers";
 import Explorer from "@/components/Explorer";
+import { UserButton } from "@clerk/nextjs";
 import Ocean from "@/components/Ocean";
+import { AccountCorner, MyJobs, SavedJobsProvider } from "@/components/SavedJobs";
 import { FAMILIES } from "@/lib/families";
 import { buildPage } from "@/lib/results";
 
@@ -13,12 +15,15 @@ export default async function Home() {
   const { jobs, hiring, allEmployers, stats } = await buildPage();
 
   return (
-    <>
+    <SavedJobsProvider>
       <header className="hero">
         <Ocean />
         <div className="rays" aria-hidden="true" />
         <div className="relative mx-auto max-w-3xl">
-          <p className="mb-3 text-[0.9375rem] text-hero-muted">
+          <AccountCorner>
+            <UserButton />
+          </AccountCorner>
+          <p className="mb-3 pt-12 sm:pt-0 text-[0.9375rem] text-hero-muted">
             Data jobs · Chicago, IL <span className="text-aqua">· other fields and cities coming soon</span>
           </p>
           <h1 className="font-display text-[clamp(2.75rem,2rem+4vw,4.25rem)] leading-[1.05] tracking-[-0.02em]">Patrocinio</h1>
@@ -31,7 +36,7 @@ export default async function Home() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 pb-20">
-        <Explorer jobs={jobs} hiring={hiring} stats={stats} />
+        <Explorer jobs={jobs} hiring={hiring} stats={stats} myJobs={<MyJobs />} />
 
         <section aria-labelledby="employers" className="mt-14">
           <h2 id="employers" className="font-display text-3xl text-accent">All sponsoring employers</h2>
@@ -78,6 +83,6 @@ export default async function Home() {
           Not legal advice. Built for international students in MPCS 51238, Autumn 2026.
         </footer>
       </main>
-    </>
+    </SavedJobsProvider>
   );
 }

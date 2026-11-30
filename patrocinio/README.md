@@ -2,7 +2,7 @@
 
 International students searching for US jobs can't tell which ones are open to them. Patrocinio shows which Chicago employers have filed for visas for data roles, and which of those employers are hiring now.
 
-**Core task:** find open data jobs in Chicago at employers that file visas, narrow them by role and level, check the filings behind each employer, and open the job post.
+**Core task:** find open data jobs in Chicago at employers that file visas, narrow them by role and level, check the filings behind each employer, and open the job post. Signed in (Clerk), save jobs, mark them applied, and see when a saved job is no longer posted.
 
 Live site: https://projectdbs-patrociniov1.vercel.app
 
@@ -70,7 +70,7 @@ npm test          # name normalizer, matcher, role family and level tests
 npm run dev       # http://localhost:3000
 ```
 
-Keys go in `.env.local` (git-ignored; agents are denied access): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `CRON_SECRET`. The same ones go in Vercel's environment variables.
+Keys go in `.env.local` (git-ignored; agents are denied access): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `CRON_SECRET`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` (server only). The same ones go in Vercel's environment variables.
 
 Rebuild and load the data (download the FY2025 LCA disclosure files from dol.gov → Foreign Labor Certification → Performance Data → Disclosure Data):
 
@@ -87,6 +87,8 @@ node --env-file=.env.local scripts/refresh_now.ts        # the daily refresh, by
 - **Keys:** only in `.env.local` and Vercel's environment variables; `.env*` and `env.local` are git-ignored, and `.claude/settings.json` denies agents access to them. The job-board APIs need no key.
 - **Two Supabase keys, on purpose** (`lib/db.ts`): the page reads with the public (anon) key. Only server-side scripts and the refresh route use the service-role key, which can write.
 - **Grants and row-level security on every table** (`supabase/migrations/`): anyone can read `employers`, `filings`, `boards`, `jobs`, `worker_runs`, and nobody but the service role can write them. `saved_jobs` is for signed-in users only, and each person can only read and change their own rows (`auth.jwt()->>'sub'`, Clerk as Supabase's third-party auth). `TRUNCATE` is never granted, since it ignores row-level security.
+- **The tracker has no API route:** the browser talks to Supabase with the person's Clerk token (`lib/supabase-browser.ts`), and row-level security is the only gate, so there's no server code to forget a check in.
+- **Row-level security test** (`supabase/tests/row_level_security.sql`, run in the SQL Editor): acts as two signed-in people and a signed-out visitor, checks that B can't read, change, remove or forge A's saved jobs, that signed-in people can't change public data, and that signed-out visitors can't touch saved jobs. Rolls back. Passed on Nov 29.
 - **The refresh route** answers 401 unless the request carries `Authorization: Bearer <CRON_SECRET>` (compared in constant time), so nobody else can trigger writes or make the app hammer the job boards.
 - **Links from job boards** are third-party data: only `https://` links are stored (a check in the database) and rendered.
 
