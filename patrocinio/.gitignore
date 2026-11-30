@@ -9,3 +9,6 @@ data/chicago_filings.csv
 env.local
 # Built by scripts/build_employers.ts; loaded into Supabase, not read by the site
 data/filings.json
+
+# Demo practice notes (personal, not for the repo)
+DEMO_SCRIPT.md
