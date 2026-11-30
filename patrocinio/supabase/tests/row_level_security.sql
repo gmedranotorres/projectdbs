@@ -67,7 +67,23 @@ do $$ begin
   end;
 end $$;
 
+-- ── Debug columns stay private (security review, Nov 29) ──
+do $$ begin
+  perform service, slug, active from public.boards limit 1;   -- what the page reads: allowed
+  perform kind, finished_at from public.worker_runs limit 1;  -- allowed
+  begin
+    perform last_error from public.boards limit 1;
+    raise exception 'FAIL: signed-out visitors can read boards.last_error';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform note from public.worker_runs limit 1;
+    raise exception 'FAIL: signed-out visitors can read worker_runs.note';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
 reset role;
-select 'PASS: A and B only reach their own saved jobs, and nobody but the server can change the public data' as result;
+select 'PASS: A and B only reach their own saved jobs, nobody but the server can change the public data, and debug columns are private' as result;
 
 rollback;

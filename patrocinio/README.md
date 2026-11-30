@@ -6,7 +6,7 @@ International students searching for US jobs can't tell which ones are open to t
 
 Live site: https://projectdbs-patrociniov1.vercel.app
 
-Plan for v2, from testing v1 with four people: [V2_PLAN.md](V2_PLAN.md)
+Plan for v2, from testing v1 with four people: [V2_PLAN.md](V2_PLAN.md) · Security pass: [SECURITY_PASS.md](SECURITY_PASS.md)
 
 **Pages:** Jobs (`/`, filters and the job list) · My jobs (`/my-jobs`, the tracker) · Employers (`/employers`) · About the data (`/about`, numbers, chart, rules and sources) · Sign in (`/sign-in`, `/sign-up`, which only return to paths on this site).
 
@@ -92,6 +92,10 @@ node --env-file=.env.local scripts/refresh_now.ts        # the daily refresh, by
 - **The tracker has no API route:** the browser talks to Supabase with the person's Clerk token (`lib/supabase-browser.ts`), and row-level security is the only gate, so there's no server code to forget a check in.
 - **Row-level security test** (`supabase/tests/row_level_security.sql`, run in the SQL Editor): acts as two signed-in people and a signed-out visitor, checks that B can't read, change, remove or forge A's saved jobs, that signed-in people can't change public data, and that signed-out visitors can't touch saved jobs. Rolls back. Passed on Nov 29.
 - **The refresh route** answers 401 unless the request carries `Authorization: Bearer <CRON_SECRET>` (compared in constant time), so nobody else can trigger writes or make the app hammer the job boards.
+- **Sign-in redirects** only return to pages on this site (`lib/redirect.ts`, tested against `/\evil.example`-style bypasses), and `?save=` only saves a job if Save was clicked in that tab.
+- **Headers:** `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff` and a referrer policy on every page (`next.config.ts`).
+- **Debug columns** (`boards.last_error`, `worker_runs.note`) aren't readable with the public key.
+- **Known limit:** the live site uses a Clerk *development* instance; production needs a custom domain.
 - **Links from job boards** are third-party data: only `https://` links are stored (a check in the database) and rendered.
 
 A filing doesn't promise sponsorship, and this is not legal advice.

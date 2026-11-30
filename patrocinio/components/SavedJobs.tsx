@@ -8,7 +8,10 @@
 //
 // Signing in happens on its own page (/sign-in), not in a pop-up: a tester got
 // stuck in the pop-up after a wrong password (Nov 29). Save, when signed out,
-// goes to /sign-in?redirect_url=/?save=<job id>, and the job is saved on return.
+// remembers the job in this tab (sessionStorage) and goes to
+// /sign-in?redirect_url=/?save=<job id>. On return the job is saved only if the
+// address matches what this tab remembered, so a link someone sends you can't
+// add jobs to your list without a click (security review, Nov 29).
 
 import { Bookmark, BookmarkCheck, CircleCheck, ExternalLink, LogIn, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -43,6 +46,20 @@ type Row = {
 
 // Sign-in link that comes back to `back` afterwards (a path on this site).
 export const signInHref = (back: string) => `/sign-in?redirect_url=${encodeURIComponent(back)}`;
+
+const PENDING_KEY = "patrocinio:pending-save";
+function rememberPendingSave(jobId: string) {
+  try { sessionStorage.setItem(PENDING_KEY, jobId); } catch { /* private mode: the job just won't be saved for them */ }
+}
+function takePendingSave(): string | null {
+  try {
+    const v = sessionStorage.getItem(PENDING_KEY);
+    sessionStorage.removeItem(PENDING_KEY);
+    return v;
+  } catch {
+    return null;
+  }
+}
 
 export function SavedJobsProvider({ children }: { children: ReactNode }) {
   const { isSignedIn, isLoaded } = useAuth();
@@ -91,7 +108,8 @@ export function SavedJobsProvider({ children }: { children: ReactNode }) {
     () => db.from("saved_jobs").upsert({ job_id: jobId, status: "saved" }, { onConflict: "user_id,job_id" }),
   ), [change, db]);
 
-  // Back from signing in with ?save=<job id>: save that job, then tidy the address.
+  // Back from signing in with ?save=<job id>: save that job only if this tab
+  // asked for it (Save was clicked here), then tidy the address.
   const pendingDone = useRef(false);
   useEffect(() => {
     if (!isLoaded || !isSignedIn || pendingDone.current) return;
@@ -101,7 +119,7 @@ export function SavedJobsProvider({ children }: { children: ReactNode }) {
     pendingDone.current = true;
     url.searchParams.delete("save");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-    void save(jobId);
+    if (takePendingSave() === jobId) void save(jobId);
   }, [isLoaded, isSignedIn, save]);
 
   const value = useMemo<Ctx>(() => ({
@@ -139,7 +157,7 @@ export function SaveControl({ jobId, title }: { jobId: string; title: string }) 
 
   if (!signedIn) {
     return (
-      <Link href={signInHref(`/?save=${encodeURIComponent(jobId)}`)} className={`${pill} border-accent text-accent hover:bg-accent-soft`} aria-label={`Save ${title} (sign in first)`}>
+      <Link href={signInHref(`/?save=${encodeURIComponent(jobId)}`)} onClick={() => rememberPendingSave(jobId)} className={`${pill} border-accent text-accent hover:bg-accent-soft`} aria-label={`Save ${title} (sign in first)`}>
         <Bookmark aria-hidden className="size-4" /> Save
       </Link>
     );
