@@ -224,7 +224,7 @@ export function MyJobs() {
 export function AccountCorner({ children }: { children: ReactNode }) {
   const { signedIn, items } = useSavedJobs();
   return (
-    <div className="absolute right-0 top-0 flex items-center gap-3">
+    <div className="absolute right-4 top-0 flex items-center gap-3">
       {signedIn ? (
         <>
           <a href="#my-jobs" className="min-h-9 rounded-full border border-aqua px-3 py-1.5 text-sm font-semibold text-hero-ink hover:bg-white/10">

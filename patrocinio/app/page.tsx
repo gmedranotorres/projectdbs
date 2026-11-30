@@ -19,7 +19,7 @@ export default async function Home() {
       <header className="hero">
         <Ocean />
         <div className="rays" aria-hidden="true" />
-        <div className="relative mx-auto max-w-3xl">
+        <div className="relative mx-auto max-w-3xl px-4">
           <AccountCorner>
             <UserButton />
           </AccountCorner>

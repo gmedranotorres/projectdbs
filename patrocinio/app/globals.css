@@ -51,7 +51,7 @@ body {
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 4rem 1rem 6.5rem;
+  padding: 4rem 0 6.5rem;
   color: var(--hero-ink);
   background: linear-gradient(180deg, #0a4a64 0%, #083e5a 35%, #062a45 75%, #04203a 100%);
 }
@@ -73,7 +73,9 @@ body {
   pointer-events: none;
 }
 .wave path { fill: var(--page); }
-.wave.two { height: 90px; animation-duration: 11s; animation-direction: reverse; opacity: 0.45; }
+.wave { z-index: 1; }
+.wave.two { height: 90px; animation-duration: 11s; animation-direction: reverse; z-index: 0; } /* behind the shoreline */
+.wave.two path { fill: var(--aqua); opacity: 0.18; } /* a shimmer behind the shoreline */
 @keyframes drift { to { transform: translateX(-50%); } }
 
 /* The one thing to read before applying: a teal edge, like the proposal's roadmap. */

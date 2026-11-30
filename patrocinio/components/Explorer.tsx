@@ -54,9 +54,9 @@ export default function Explorer({ jobs, hiring, stats, myJobs }: Pick<PageData,
     <>
       <section aria-labelledby="overview" className="mt-10">
         <h2 id="overview" className="font-display text-3xl text-accent">At a glance</h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Stat value={stats.openJobs} label="open data jobs in Chicago" note={`at ${stats.employersHiring} employers`} />
-          <Stat value={stats.employers} label="employers filed for visas" note="for data roles in Chicago" />
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+          <Stat value={stats.openJobs} label="open data jobs" note={`at ${stats.employersHiring} employers`} />
+          <Stat value={stats.employers} label="employers filed visas" note="for data roles" />
           <Stat value={stats.filings} label="visa filings" note="Oct 2024 – Sep 2025" />
         </div>
         <FamilyChart byFamily={stats.byFamily} selected={family} onPick={pick} />
@@ -159,10 +159,10 @@ export default function Explorer({ jobs, hiring, stats, myJobs }: Pick<PageData,
 
 function Stat({ value, label, note }: { value: number; label: string; note: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface px-5 py-4">
-      <p className="text-4xl font-semibold tabular-nums">{value.toLocaleString()}</p>
-      <p className="mt-1">{label}</p>
-      <p className="text-sm text-muted">{note}</p>
+    <div className="rounded-xl border border-line bg-surface px-3 py-3 sm:px-5 sm:py-4">
+      <p className="text-2xl font-semibold tabular-nums sm:text-4xl">{value.toLocaleString()}</p>
+      <p className="mt-1 text-sm leading-snug sm:text-base">{label}</p>
+      <p className="hidden text-sm text-muted sm:block">{note}</p>
     </div>
   );
 }
@@ -246,13 +246,15 @@ function JobCard({ job, employer, family }: { job: JobRow; employer: Employer; f
   const sameFamily = employer.byFamily[job.family] ?? 0;
   return (
     <li className="rounded-xl border border-line bg-surface p-4 sm:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-lg font-semibold leading-snug">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="min-w-0 flex-1 text-lg font-semibold leading-snug">
           <a href={safeUrl(job.url)} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-accent">
             {job.title}
           </a>
         </h3>
-        <SaveControl jobId={job.id} title={job.title} />
+        <div className="shrink-0">
+          <SaveControl jobId={job.id} title={job.title} />
+        </div>
       </div>
       <p className="mt-1">
         {employer.name} <span className="text-muted">· {shortLocation(job.location)}{job.published && ` · ${fmtDay(job.published)}`}</span>

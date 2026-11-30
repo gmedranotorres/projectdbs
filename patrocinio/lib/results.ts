@@ -55,12 +55,15 @@ export async function buildPage() {
     db.from("boards").select("id", { count: "exact", head: true }).eq("active", true),
   ]);
 
+  // The first load (Nov 29) put every job in at once; "New" is for jobs that
+  // appeared after that, in the last 3 days, so it means something.
+  const firstLoad = Math.min(...jobsDb.map((j) => Date.parse(j.first_seen_at)));
   const jobs: JobRow[] = jobsDb.map((j) => ({
     id: j.id, title: j.title, url: j.url, location: j.location, published: j.published_on ?? "",
     family: j.family, level: j.level,
     board: j.boards ? `${j.boards.service}:${j.boards.slug}` : "",
     guessedBoard: j.boards?.found_by === "prefix",
-    isNew: Date.parse(j.first_seen_at) > threeDaysAgo,
+    isNew: Date.parse(j.first_seen_at) > Math.max(threeDaysAgo, firstLoad + 36e5),
     employerKey: j.employer_key,
   })).sort((a, b) => b.published.localeCompare(a.published));
 
